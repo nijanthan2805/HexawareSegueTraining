@@ -1,0 +1,35 @@
+# Docker build and verification output
+
+## Commands
+
+Run these commands from the directory containing the Dockerfile and pom.xml:
+
+```bash
+docker build -t banking-app:1.0 .
+docker image ls banking-app:1.0
+docker image inspect banking-app:1.0 --format='{{.Size}}'
+docker run -d -p 8080:8080 --name banking-container banking-app:1.0
+docker ps
+```
+
+## Build output record
+
+The Docker image has NOT been built in this deliverable because the actual Java project source (pom.xml and src directory) and a Docker Engine are not available in this workspace.
+
+After running the build command on the project machine, record the real terminal output here:
+
+```text
+[Paste the complete output of: docker build -t banking-app:1.0 .]
+
+[Paste the output of: docker image ls banking-app:1.0]
+
+Final image size: [record the value returned by docker image inspect]
+```
+
+Do not report an estimated image size as an actual build result. The final size depends on the application JAR, dependencies, base-image version and Docker build environment.
+
+## Important assumptions
+- The Maven project produces one executable JAR under target/.
+- The application listens on port 8080. Change EXPOSE and the port mapping if the application uses another port.
+- Java 21 is used in this example. Match the runtime to the application's configured Java version.
+- `-DskipTests` is used only to keep this example build short. Run tests in the CI pipeline before production deployment.
