@@ -1,0 +1,99 @@
+SET 2 – BANK TRANSFER SERVICE WITH CONCURRENCY
+================================================
+
+PROJECT CONTENTS
+1. database/setup.sql
+   Creates bank_transfer_db, accounts table, sample accounts and transfer_funds procedure.
+2. src/main/java/com/hexaware/banktransfer/
+   Java implementation for all five tasks.
+3. src/main/resources/db.properties
+   MySQL connection settings.
+4. pom.xml
+   Maven configuration for Java 21 and MySQL Connector/J.
+
+REQUIREMENTS
+- JDK 21 or later (virtual threads are used).
+- MySQL 8.0 or later.
+- Maven.
+- IntelliJ IDEA or another Maven-compatible IDE.
+
+SETUP
+1. Open MySQL Workbench.
+2. Run database/setup.sql.
+3. Open src/main/resources/db.properties.
+4. Replace your_password with your local MySQL password.
+5. Open this folder as a Maven project and reload Maven dependencies.
+6. Run com.hexaware.banktransfer.Main.
+
+TASK 1 – RACE CONDITION
+The program starts 10 threads. Each thread increments a shared value 100,000 times.
+Expected result: 1,000,000.
+- Without protection: the result may be lower because two threads can read and write
+  the same old value. This is a race condition.
+- synchronized: only one thread at a time enters the synchronized method.
+- AtomicLong: incrementAndGet performs an atomic update.
+The synchronized and AtomicLong results should be exactly 1,000,000.
+
+TASK 2 – PLATFORM THREADS VS VIRTUAL THREADS
+The program runs 10,000 simulated I/O tasks. Each task waits for 10 milliseconds.
+- Platform threads: a fixed pool of 200 platform threads is used.
+- Virtual threads: one virtual thread is created per task.
+Run the program on the same computer and JVM for a fair comparison.
+
+TIMING AND MEMORY OBSERVATION TABLE
+Fill this table with the actual values printed/measured on your computer.
+Do not copy made-up values: results depend on hardware and JVM conditions.
+
+Run | Execution time | Approx. heap used before | Approx. heap used after
+Platform thread pool | __________ ms | __________ MB | __________ MB
+Virtual threads     | __________ ms | __________ MB | __________ MB
+
+Optional heap observation:
+long usedBytes = Runtime.getRuntime().totalMemory()
+                 - Runtime.getRuntime().freeMemory();
+Convert to MB by dividing by (1024 * 1024). Take the reading immediately before
+and after each test, preferably after System.gc() and with the same JVM settings.
+This is an approximate heap observation, not total native memory consumption.
+
+TASK 3 – JDBC TRANSACTION
+TransferService.transferUsingJdbc:
+- Opens a JDBC connection.
+- Disables auto-commit.
+- Locks the two account rows with SELECT ... FOR UPDATE.
+- Checks account existence and available balance.
+- Debits the source and credits the destination.
+- Commits only after both updates succeed.
+- Rolls back if any operation fails.
+
+ROLLBACK EVIDENCE
+To demonstrate rollback:
+1. Check balances:
+   select * from accounts where account_id in (101, 102);
+2. Run a transfer greater than account 101's available balance, for example
+   999999.00.
+3. The program should print a rollback message and report insufficient balance.
+4. Run the SELECT statement again. Both balances should remain unchanged.
+
+TASK 4 – STORED PROCEDURE
+transfer_funds performs validation, row locking, debit, credit and commit in MySQL.
+TransferService.transferUsingProcedure calls it with CallableStatement.
+SQLException is wrapped in BankTransferException, an application-level exception.
+
+To test the stored procedure, uncomment the transferUsingProcedure call in Main
+and comment out the JDBC transfer call. Run the program, then inspect the balances.
+
+TASK 5 – CONCURRENTHASHMAP
+AccountCache uses ConcurrentHashMap to cache account lookups.
+ConcurrentHashMap supports safe concurrent access by multiple threads.
+A normal HashMap is not designed for concurrent modification. Concurrent reads and
+writes without external synchronization can cause inconsistent observations or
+lost updates. Use ConcurrentHashMap for a shared multi-threaded cache.
+
+IMPORTANT NOTES
+- The stored-procedure method and JDBC transaction method are separate demonstrations.
+  Run them separately to avoid performing two transfers unintentionally.
+- The procedure manages its own transaction. Do not call it inside the Java-managed
+  transaction without deliberately designing transaction ownership.
+- For production banking systems, add audit records, idempotency, authorization,
+  deadlock retry handling and stronger operational logging.
+- The exact timing and memory figures must be captured by running the program locally.
