@@ -1,0 +1,63 @@
+DAY 18 – TEST DESIGN TABLE
+SET 1: LOAN RULES TEST SUITE
+
+The following six business rules are carried forward from Day 11:
+1. Applicant age must be from 21 to 60 (inclusive).
+2. Existing EMI must be no more than 40% of monthly income.
+3. Credit score must be at least 650. Valid score input range is 300–900.
+4. Employment type must be salaried or self-employed.
+5. Applicant can have at most 2 existing loans.
+6. All five eligibility checks must pass. The credit score then determines the loan band:
+   750–900: Premium Loan at 9%
+   700–749: Standard Loan at 11%
+   650–699: Basic Loan at 13%
+   Below 650: not eligible.
+
+| Rule | Positive test | Negative test | Boundary / edge test |
+|------|---------------|---------------|----------------------|
+| Age | age 30 accepted | age 20 rejected | 21 and 60 accepted; 61 rejected |
+| EMI ratio | EMI 30% of income accepted | EMI 41% rejected | exactly 40% accepted |
+| Credit score | score 750 accepted | score 649 rejected | 650, 699, 700, 749, 750, 900 |
+| Employment | salaried accepted | unemployed rejected | self-employed accepted |
+| Existing loans | 1 loan accepted | 3 loans rejected | 0 and 2 accepted |
+| Combined decision / band | all rules pass and loan band assigned | any failed rule rejects | scores 650/699, 700/749, 750/900 |
+
+IMPLEMENTATION NOTES
+- @BeforeEach creates a fresh engine and applicant for each test.
+- @AfterEach clears test references.
+- @DisplayName gives readable test names.
+- assertAll checks related decision fields together.
+- @ParameterizedTest + @CsvSource tests credit-score bands.
+- @ParameterizedTest + @MethodSource tests supported employment values.
+- @ValueSource tests several ages.
+- assertThrows checks invalid input.
+- Mockito verifies that eligible applications are saved and rejected applications are not saved.
+- @Tag("smoke") and @Tag("regression") classify tests.
+- One @Disabled test is intentionally disabled because it represents a future policy not yet approved.
+
+RUNNING THE TESTS
+1. Open the folder as a Maven project in IntelliJ IDEA.
+2. Reload Maven dependencies.
+3. Run: mvn test
+4. Generate the coverage report and enforce the threshold: mvn clean verify
+5. Open: target/site/jacoco/index.html
+
+COVERAGE
+JaCoCo is configured to fail the Maven verify build if line coverage for
+com.hexaware.loan.business is below 90%.
+
+Coverage report: target/site/jacoco/index.html
+The report is generated only after running mvn verify. No coverage percentage is
+claimed in advance because it must come from executing the tests.
+
+WHAT COVERAGE DOES NOT PROVE
+- It does not prove that every business requirement is correct.
+- It does not prove that all possible input combinations were tested.
+- It does not prove that tests contain correct expected results.
+- It does not prove performance, security, concurrency or database integration.
+- High line coverage can still miss important boundary conditions and defects.
+
+NOTE
+The assignment image asks for test classes, the test-design table and coverage report.
+The HTML coverage report is generated locally by JaCoCo after tests run; it is not
+pre-filled with invented results.
