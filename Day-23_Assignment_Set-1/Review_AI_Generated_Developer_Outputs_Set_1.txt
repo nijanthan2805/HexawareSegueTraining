@@ -1,0 +1,94 @@
+Review of AI-Generated Developer Outputs
+Set 1 – Accept, Revise or Reject
+
+Business Scenario:
+A development team has received four AI-generated outputs. The team must review their correctness, security, and quality before using them in the project.
+
+TASK 1: REVIEW AND DECISION CHECKLIST
+
+1. SQL query created by joining user input into SQL text.
+Decision: REJECT
+Reason: It can cause SQL injection attacks and expose database information.
+
+2. Summary mentioning a library version that does not exist.
+Decision: REVISE
+Reason: The version is incorrect and must be verified before use.
+
+3. Test suite whose assertions always pass.
+Decision: REJECT
+Reason: It does not properly check the application's functionality.
+
+4. Clear explanation of a pagination algorithm that matches the requirement.
+Decision: ACCEPT
+Reason: It is clear, correct, and satisfies the requirement.
+
+TASK 2: CHECKS TO PERFORM
+
+1. SQL Query:
+- Review the code.
+- Run it with test inputs.
+- Check for SQL injection vulnerabilities.
+
+2. Library Version:
+- Verify the library version from official documentation.
+- Check project compatibility.
+
+3. Test Suite:
+- Run the tests.
+- Verify that assertions check actual expected results.
+
+4. Pagination Explanation:
+- Compare it with the requirement.
+- Verify the logic using sample inputs.
+
+TASK 3: SECURITY ISSUE
+
+Output 1 – SQL Injection Risk
+
+Joining user input directly into an SQL query can allow attackers to modify the query and access or change database information.
+
+Example of unsafe code:
+
+String query = "SELECT * FROM users WHERE name = '" + userInput + "'";
+
+Risks:
+- Unauthorized database access.
+- Exposure of sensitive information.
+- Possible modification or deletion of data.
+
+Solution:
+Use prepared statements with parameterized queries instead of directly joining user input.
+
+TASK 4: CORRECTED VERSION / REVISED PROMPT
+
+1. SQL Query – Corrected Code
+
+String query = "SELECT * FROM users WHERE name = ?";
+PreparedStatement ps = connection.prepareStatement(query);
+ps.setString(1, userInput);
+ResultSet rs = ps.executeQuery();
+
+This safely passes user input as a parameter and helps prevent SQL injection.
+
+2. Library Version – Revised Prompt
+
+"Verify the library version using official documentation or the official package repository. Do not mention an unverified version. If the version cannot be confirmed, clearly state that it needs verification."
+
+3. Test Suite – Revised Prompt
+
+"Generate meaningful unit tests with proper assertions. Check both expected and unexpected inputs. Ensure the tests fail when the actual output does not match the expected output."
+
+4. Pagination Explanation – Accepted
+
+No changes are required because the explanation matches the requirement and is clear.
+
+FINAL ACCEPT / REVISE / REJECT CHECKLIST
+
+1. SQL query using user input – REJECT
+2. Incorrect library version – REVISE
+3. Test suite with always-passing assertions – REJECT
+4. Correct pagination explanation – ACCEPT
+
+CONCLUSION
+
+AI-generated outputs should always be reviewed before using them in a project. We must check correctness, security, and requirement matching. AI-generated code should never be trusted without proper testing and human review.

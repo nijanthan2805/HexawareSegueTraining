@@ -1,0 +1,44 @@
+Agentic SDLC – Add a Discount Rule to Checkout
+Set 1 | Business Scenario
+
+1. Introduction
+
+An AI agent can help developers implement new features in a software project by understanding requirements, analyzing existing code, modifying files, running tests, and updating documentation. In this scenario, the agent is assigned to implement a Buy 2, Get 10% Off discount rule in an existing Java checkout service.
+
+2. Working Process
+
+1. First, the agent understands the business requirement and identifies how the existing checkout service calculates the total price. It then explores the Java repository to understand the existing code structure.
+
+2. Next, the agent prepares an implementation plan and asks the Tech Lead for approval. After approval, it creates or modifies the required Java code in a separate branch.
+
+3. The agent then runs unit tests and integration tests using Maven and JUnit. If any test fails, it analyzes the error, fixes the code, and runs the tests again.
+
+4. After all tests pass, a developer reviews the code. The agent can then prepare a pull request. Finally, the agent updates the technical documentation, and the Tech Lead approves the changes before merging them into the main branch.
+
+3. Tools Used
+
+- GitHub: To read the repository and modify code in a separate branch.
+- Maven and JUnit: To build the project and run tests.
+- Jira: To read requirements and update task status.
+- Pull Request: To submit code changes for human review.
+- Documentation Tools: To update technical documentation.
+
+Read-only actions can be performed without changing project data. Actions such as modifying code, updating tasks, creating pull requests, and merging changes require appropriate approval.
+
+4. Human-in-the-Loop
+
+Human approval is required at important stages. The Product Owner approves the requirement, the Tech Lead approves the implementation plan, the developer reviews the generated code, and the Tech Lead gives final merge approval.
+
+5. Guardrails
+
+1. The agent must never commit directly to the main branch.
+2. The agent must not access production data.
+3. The agent must run mandatory unit and integration tests before submitting changes.
+
+6. Difference Between an AI Agent and a Chatbot
+
+A simple chatbot mainly answers questions and provides suggestions. An AI agent can interact with development tools, understand the existing project, modify code, execute tests, identify errors, and prepare changes for review. Therefore, an AI agent actively performs development tasks instead of only explaining how to do them.
+
+Conclusion
+
+An AI agent makes the software development process faster by automating repetitive tasks. However, human approval, code reviews, testing, and security guardrails are necessary to ensure the quality and safety of the final implementation.
